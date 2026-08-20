@@ -1,0 +1,590 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local GET_KEY_URL = "https://www.roblox.com.bn/communities/170663227164/Join-to-get-the-key"
+
+local Parent = gethui and gethui() or Player:WaitForChild("PlayerGui")
+
+local Existing = Parent:FindFirstChild("MM2ShadowGate")
+if Existing then
+	Existing:Destroy()
+end
+
+local Theme = {
+	Background = Color3.fromRGB(9, 10, 13),
+	Panel = Color3.fromRGB(16, 17, 21),
+	PanelLight = Color3.fromRGB(21, 23, 28),
+	Border = Color3.fromRGB(47, 49, 56),
+	BorderSoft = Color3.fromRGB(37, 39, 45),
+
+	Accent = Color3.fromRGB(191, 45, 55),
+	AccentHover = Color3.fromRGB(218, 57, 68),
+	AccentDark = Color3.fromRGB(125, 27, 35),
+
+	Text = Color3.fromRGB(235, 235, 238),
+	SubText = Color3.fromRGB(145, 148, 157),
+	Muted = Color3.fromRGB(91, 94, 103),
+
+	Success = Color3.fromRGB(83, 184, 116),
+	Error = Color3.fromRGB(221, 67, 76),
+	White = Color3.fromRGB(255, 255, 255)
+}
+
+local function Create(className, properties, parent)
+	local object = Instance.new(className)
+
+	for property, value in pairs(properties) do
+		object[property] = value
+	end
+
+	object.Parent = parent
+	return object
+end
+
+local ScreenGui = Create("ScreenGui", {
+	Name = "MM2ShadowGate",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+}, Parent)
+
+pcall(function()
+	ScreenGui.ScreenInsets = Enum.ScreenInsets.None
+end)
+
+local Dim = Create("Frame", {
+	Name = "Dim",
+	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+	BackgroundTransparency = 0.28,
+	BorderSizePixel = 0,
+	Size = UDim2.fromScale(1, 1)
+}, ScreenGui)
+
+local Window = Create("Frame", {
+	Name = "Window",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.new(0, 430, 0, 350),
+	BackgroundColor3 = Theme.Panel,
+	BorderSizePixel = 0
+}, ScreenGui)
+
+Create("UICorner", {
+	CornerRadius = UDim.new(0, 8)
+}, Window)
+
+Create("UIStroke", {
+	Color = Theme.Border,
+	Thickness = 1,
+	Transparency = 0.1
+}, Window)
+
+local WindowScale = Create("UIScale", {
+	Scale = 1
+}, Window)
+
+local function UpdateScale()
+	local Camera = workspace.CurrentCamera
+	if not Camera then
+		return
+	end
+
+	local Viewport = Camera.ViewportSize
+
+	if Viewport.X < 500 then
+		WindowScale.Scale = math.clamp((Viewport.X - 28) / 430, 0.76, 1)
+	elseif Viewport.Y < 500 then
+		WindowScale.Scale = math.clamp((Viewport.Y - 30) / 350, 0.72, 1)
+	else
+		WindowScale.Scale = 1
+	end
+end
+
+UpdateScale()
+
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(UpdateScale)
+end
+
+local Header = Create("Frame", {
+	Name = "Header",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 26, 0, 23),
+	Size = UDim2.new(1, -52, 0, 72)
+}, Window)
+
+local AccentMark = Create("Frame", {
+	Name = "AccentMark",
+	BackgroundColor3 = Theme.Accent,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0, 0, 0, 2),
+	Size = UDim2.new(0, 3, 0, 42)
+}, Header)
+
+Create("UICorner", {
+	CornerRadius = UDim.new(0, 2)
+}, AccentMark)
+
+local Title = Create("TextLabel", {
+	Name = "Title",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 16, 0, 0),
+	Size = UDim2.new(1, -16, 0, 29),
+	Font = Enum.Font.GothamBold,
+	Text = "MM2 SHADOWGATE",
+	TextColor3 = Theme.Text,
+	TextSize = 19,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
+
+local Subtitle = Create("TextLabel", {
+	Name = "Subtitle",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 16, 0, 32),
+	Size = UDim2.new(1, -16, 0, 20),
+	Font = Enum.Font.Gotham,
+	Text = "Enter your key to continue",
+	TextColor3 = Theme.SubText,
+	TextSize = 12,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
+
+local CaseLine = Create("Frame", {
+	Name = "CaseLine",
+	BackgroundColor3 = Theme.BorderSoft,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0, 26, 0, 93),
+	Size = UDim2.new(1, -52, 0, 1)
+}, Window)
+
+local CaseLabel = Create("TextLabel", {
+	Name = "CaseLabel",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 26, 0, 107),
+	Size = UDim2.new(1, -52, 0, 18),
+	Font = Enum.Font.GothamSemibold,
+	Text = "ACCESS CODE",
+	TextColor3 = Theme.Muted,
+	TextSize = 10,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, Window)
+
+local InputHolder = Create("Frame", {
+	Name = "InputHolder",
+	BackgroundColor3 = Theme.Background,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0, 26, 0, 130),
+	Size = UDim2.new(1, -52, 0, 48)
+}, Window)
+
+Create("UICorner", {
+	CornerRadius = UDim.new(0, 5)
+}, InputHolder)
+
+local InputStroke = Create("UIStroke", {
+	Color = Theme.Border,
+	Thickness = 1
+}, InputHolder)
+
+local Input = Create("TextBox", {
+	Name = "KeyInput",
+	BackgroundTransparency = 1,
+	ClearTextOnFocus = false,
+	Position = UDim2.new(0, 14, 0, 0),
+	Size = UDim2.new(1, -28, 1, 0),
+	Font = Enum.Font.Gotham,
+	PlaceholderText = "Paste your access key...",
+	PlaceholderColor3 = Theme.Muted,
+	Text = "",
+	TextColor3 = Theme.Text,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, InputHolder)
+
+local InputIcon = Create("TextLabel", {
+	Name = "InputIcon",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(1, -34, 0, 0),
+	Size = UDim2.new(0, 20, 1, 0),
+	Font = Enum.Font.GothamBold,
+	Text = "•",
+	TextColor3 = Theme.Muted,
+	TextSize = 18
+}, InputHolder)
+
+local Status = Create("TextLabel", {
+	Name = "Status",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 27, 0, 182),
+	Size = UDim2.new(1, -54, 0, 18),
+	Font = Enum.Font.GothamMedium,
+	Text = "",
+	TextColor3 = Theme.Error,
+	TextSize = 11,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, Window)
+
+local ButtonRow = Create("Frame", {
+	Name = "ButtonRow",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 26, 0, 214),
+	Size = UDim2.new(1, -52, 0, 45)
+}, Window)
+
+local GetKey = Create("TextButton", {
+	Name = "GetKey",
+	AutoButtonColor = false,
+	BackgroundColor3 = Theme.PanelLight,
+	BorderSizePixel = 0,
+	Size = UDim2.new(0.42, -5, 1, 0),
+	Font = Enum.Font.GothamSemibold,
+	Text = "Get Key",
+	TextColor3 = Theme.Text,
+	TextSize = 12
+}, ButtonRow)
+
+Create("UICorner", {
+	CornerRadius = UDim.new(0, 5)
+}, GetKey)
+
+local GetKeyStroke = Create("UIStroke", {
+	Color = Theme.Border,
+	Thickness = 1
+}, GetKey)
+
+local Verify = Create("TextButton", {
+	Name = "Verify",
+	AutoButtonColor = false,
+	BackgroundColor3 = Theme.Accent,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0.42, 5, 0, 0),
+	Size = UDim2.new(0.58, -5, 1, 0),
+	Font = Enum.Font.GothamBold,
+	Text = "Verify Key",
+	TextColor3 = Theme.White,
+	TextSize = 12
+}, ButtonRow)
+
+Create("UICorner", {
+	CornerRadius = UDim.new(0, 5)
+}, Verify)
+
+local VerifyStroke = Create("UIStroke", {
+	Color = Theme.AccentDark,
+	Thickness = 1,
+	Transparency = 0.15
+}, Verify)
+
+local FooterLine = Create("Frame", {
+	Name = "FooterLine",
+	BackgroundColor3 = Theme.BorderSoft,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0, 26, 0, 278),
+	Size = UDim2.new(1, -52, 0, 1)
+}, Window)
+
+local Footer = Create("TextLabel", {
+	Name = "Footer",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 26, 0, 291),
+	Size = UDim2.new(1, -52, 0, 30),
+	Font = Enum.Font.Gotham,
+	Text = "MURDER MYSTERY 2  •  ACCESS CONTROL",
+	TextColor3 = Theme.Muted,
+	TextSize = 9,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, Window)
+
+local Version = Create("TextLabel", {
+	Name = "Version",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(1, -90, 0, 291),
+	Size = UDim2.new(0, 64, 0, 30),
+	Font = Enum.Font.GothamMedium,
+	Text = "v1.0.0",
+	TextColor3 = Theme.Muted,
+	TextSize = 9,
+	TextXAlignment = Enum.TextXAlignment.Right
+}, Window)
+
+local NotificationHolder = Create("Frame", {
+	Name = "Notifications",
+	BackgroundTransparency = 1,
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -18, 1, -18),
+	Size = UDim2.new(0, 285, 0, 300)
+}, ScreenGui)
+
+local NotificationLayout = Create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Vertical,
+	HorizontalAlignment = Enum.HorizontalAlignment.Right,
+	VerticalAlignment = Enum.VerticalAlignment.Bottom,
+	Padding = UDim.new(0, 7),
+	SortOrder = Enum.SortOrder.LayoutOrder
+}, NotificationHolder)
+
+local function Tween(object, properties, duration, style, direction)
+	local tween = TweenService:Create(
+		object,
+		TweenInfo.new(
+			duration or 0.16,
+			style or Enum.EasingStyle.Quad,
+			direction or Enum.EasingDirection.Out
+		),
+		properties
+	)
+
+	tween:Play()
+	return tween
+end
+
+local NotificationId = 0
+
+local function Notify(message, color)
+	NotificationId += 1
+
+	local Notification = Create("Frame", {
+		Name = "Notification_" .. NotificationId,
+		BackgroundColor3 = Theme.Panel,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 265, 0, 44),
+		LayoutOrder = NotificationId
+	}, NotificationHolder)
+
+	Create("UICorner", {
+		CornerRadius = UDim.new(0, 5)
+	}, Notification)
+
+	local Stroke = Create("UIStroke", {
+		Color = Theme.Border,
+		Thickness = 1,
+		Transparency = 1
+	}, Notification)
+
+	local Indicator = Create("Frame", {
+		BackgroundColor3 = color or Theme.Accent,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.new(0, 0, 0, 0),
+		Size = UDim2.new(0, 3, 1, 0)
+	}, Notification)
+
+	Create("UICorner", {
+		CornerRadius = UDim.new(0, 2)
+	}, Indicator)
+
+	local Text = Create("TextLabel", {
+		BackgroundTransparency = 1,
+		TextTransparency = 1,
+		Position = UDim2.new(0, 14, 0, 0),
+		Size = UDim2.new(1, -24, 1, 0),
+		Font = Enum.Font.GothamMedium,
+		Text = message,
+		TextColor3 = Theme.Text,
+		TextSize = 11,
+		TextXAlignment = Enum.TextXAlignment.Left
+	}, Notification)
+
+	Tween(Notification, {
+		BackgroundTransparency = 0
+	}, 0.18)
+
+	Tween(Stroke, {
+		Transparency = 0.15
+	}, 0.18)
+
+	Tween(Indicator, {
+		BackgroundTransparency = 0
+	}, 0.18)
+
+	Tween(Text, {
+		TextTransparency = 0
+	}, 0.18)
+
+	task.delay(2.25, function()
+		if not Notification.Parent then
+			return
+		end
+
+		Tween(Notification, {
+			BackgroundTransparency = 1
+		}, 0.2)
+
+		Tween(Stroke, {
+			Transparency = 1
+		}, 0.2)
+
+		Tween(Indicator, {
+			BackgroundTransparency = 1
+		}, 0.2)
+
+		Tween(Text, {
+			TextTransparency = 1
+		}, 0.2)
+
+		task.delay(0.22, function()
+			if Notification then
+				Notification:Destroy()
+			end
+		end)
+	end)
+end
+
+local function ButtonHover(button, normalColor, hoverColor)
+	button.MouseEnter:Connect(function()
+		Tween(button, {
+			BackgroundColor3 = hoverColor
+		}, 0.12)
+	end)
+
+	button.MouseLeave:Connect(function()
+		Tween(button, {
+			BackgroundColor3 = normalColor
+		}, 0.12)
+	end)
+end
+
+ButtonHover(
+	GetKey,
+	Theme.PanelLight,
+	Color3.fromRGB(27, 29, 35)
+)
+
+ButtonHover(
+	Verify,
+	Theme.Accent,
+	Theme.AccentHover
+)
+
+Input.Focused:Connect(function()
+	Tween(InputStroke, {
+		Color = Theme.Accent,
+		Thickness = 1.25
+	}, 0.14)
+
+	Tween(InputIcon, {
+		TextColor3 = Theme.Accent
+	}, 0.14)
+end)
+
+Input.FocusLost:Connect(function()
+	Tween(InputStroke, {
+		Color = Theme.Border,
+		Thickness = 1
+	}, 0.14)
+
+	Tween(InputIcon, {
+		TextColor3 = Theme.Muted
+	}, 0.14)
+end)
+
+local Verifying = false
+
+local function VerifyKey()
+	if Verifying then
+		return
+	end
+
+	Verifying = true
+
+	local Key = Input.Text:gsub("^%s+", ""):gsub("%s+$", "")
+
+	if Key == "" then
+		Status.Text = "Enter a key first"
+		Status.TextColor3 = Theme.Error
+
+		Tween(InputStroke, {
+			Color = Theme.Error,
+			Thickness = 1.5
+		}, 0.12)
+
+		Notify("Enter a key first", Theme.Error)
+
+		task.delay(0.8, function()
+			if Input.Parent then
+				Tween(InputStroke, {
+					Color = Input:IsFocused() and Theme.Accent or Theme.Border,
+					Thickness = 1
+				}, 0.15)
+			end
+		end)
+
+		Verifying = false
+		return
+	end
+
+	Status.Text = "Invalid key"
+	Status.TextColor3 = Theme.Error
+
+	Tween(InputStroke, {
+		Color = Theme.Error,
+		Thickness = 1.5
+	}, 0.12)
+
+	Notify("Key is invalid. Get a new key.", Theme.Error)
+
+	task.delay(0.75, function()
+		if Input.Parent then
+			Tween(InputStroke, {
+				Color = Input:IsFocused() and Theme.Accent or Theme.Border,
+				Thickness = 1
+			}, 0.15)
+		end
+	end)
+
+	task.delay(0.15, function()
+		Verifying = false
+	end)
+end
+
+GetKey.Activated:Connect(function()
+	local ClipboardWorked = false
+
+	local Success = pcall(function()
+		if setclipboard then
+			setclipboard(GET_KEY_URL)
+			ClipboardWorked = true
+		else
+			error("Clipboard unavailable")
+		end
+	end)
+
+	if Success and ClipboardWorked then
+		GetKey.Text = "Link copied to clipboard"
+		Notify("Link copied to clipboard", Theme.Success)
+
+		Tween(GetKey, {
+			BackgroundColor3 = Color3.fromRGB(27, 78, 47)
+		}, 0.12)
+
+		task.delay(2, function()
+			if GetKey.Parent then
+				GetKey.Text = "Get Key"
+
+				Tween(GetKey, {
+					BackgroundColor3 = Theme.PanelLight
+				}, 0.14)
+			end
+		end)
+	else
+		Notify("Clipboard is unavailable", Theme.Error)
+	end
+end)
+
+Verify.Activated:Connect(VerifyKey)
+
+Input.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		VerifyKey()
+	end
+end)
+
+Input:GetPropertyChangedSignal("Text"):Connect(function()
+	if Status.Text ~= "" then
+		Status.Text = ""
+	end
+end)
+
